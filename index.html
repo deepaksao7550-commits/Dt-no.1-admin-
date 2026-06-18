@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pro Master System Control Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-900 text-slate-100 p-3 max-w-xl mx-auto space-y-4">
+
+    <div id="admin-lock-screen" class="fixed inset-0 bg-slate-950 z-50 flex items-center justify-center p-4">
+        <div class="bg-slate-900 p-6 rounded-2xl border border-red-500/30 text-center space-y-3 w-full max-w-xs">
+            <h2 class="text-sm font-black text-red-500 uppercase tracking-widest">Enter Admin Master PIN</h2>
+            <input type="password" id="admin-pin-input" placeholder="Enter PIN Here" class="w-full bg-black text-center p-2 rounded-xl border border-slate-800 text-lg outline-none font-bold tracking-widest">
+            <button onclick="verifyAdminGatePin()" class="w-full py-2 bg-red-600 rounded-xl font-bold text-xs">UNLOCK ACCESSIBILITY</button>
+        </div>
+    </div>
+
+    <header class="bg-slate-950 p-3 rounded-xl border border-red-500/20 text-center flex justify-between items-center">
+        <div>
+            <h1 class="text-md font-black text-red-500 tracking-wider">🔴 REALTIME HQ CONTROLLER</h1>
+            <p class="text-[10px] text-slate-400">Status: <span id="admin-live-phase-status" class="text-emerald-400 font-bold uppercase">BETTING</span></p>
+        </div>
+    </header>
+
+    <section class="bg-slate-950 p-3 rounded-xl border border-white/5 space-y-2">
+        <h2 class="text-xs font-bold text-yellow-400 uppercase tracking-wider">🔒 Security Master PIN Settings</h2>
+        <div class="flex gap-2">
+            <input type="password" id="cfg-new-pin" placeholder="Enter New 4-6 Digit PIN" class="bg-black p-2 rounded text-xs outline-none border border-slate-800 flex-1">
+            <input type="hidden" id="dummy" value="">
+            <button onclick="updateSystemMasterPin()" class="bg-red-600 text-white px-4 text-xs font-bold rounded">Update PIN</button>
+        </div>
+    </section>
+
+    <section class="bg-slate-950 p-3 rounded-xl border border-white/5 space-y-2">
+        <h2 class="text-xs font-bold text-yellow-400 uppercase tracking-wider">🔮 Live Game Play Board (Real Users Bets)</h2>
+        <div class="max-h-28 overflow-y-auto border border-slate-800 rounded-lg p-2 text-xs font-mono space-y-1" id="live-bets-monitor">
+            <p class="text-slate-500 text-center text-[11px]">Waiting for players bets...</p>
+        </div>
+    </section>
+
+    <section class="bg-slate-950 p-3 rounded-xl border border-white/5 space-y-3">
+        <h2 class="text-xs font-bold text-yellow-400 uppercase tracking-wider">🎛️ Game System Control Mode</h2>
+        <div class="grid grid-cols-3 gap-2">
+            <button onclick="setNextOutcome('dragon')" class="py-2.5 bg-blue-600 font-black text-[11px] rounded-lg">FORCE DRAGON 🐉</button>
+            <button onclick="setNextOutcome('tie')" class="py-2.5 bg-emerald-600 font-black text-[11px] rounded-lg">FORCE TIE 🤝</button>
+            <button onclick="setNextOutcome('tiger')" class="py-2.5 bg-orange-600 font-black text-[11px] rounded-lg">FORCE TIGER 🐅</button>
+        </div>
+        <div class="flex items-center justify-between p-2 bg-black/40 rounded-lg">
+            <span class="text-xs text-slate-300">Admin Automated Profit Mode:</span>
+            <button id="btn-profit-toggle" onclick="toggleProfitMode()" class="px-3 py-1 text-xs font-bold rounded bg-red-600 text-white">OFF (Low Profit)</button>
+        </div>
+    </section>
+
+    <section class="bg-slate-950 p-3 rounded-xl border border-white/5 space-y-2">
+        <h2 class="text-xs font-bold text-yellow-400 uppercase tracking-wider">🎰 Bet Chips Dock Manager</h2>
+        <div class="flex gap-2">
+            <input type="number" id="new-chip-val" placeholder="Chip Value (e.g. 100)" class="bg-black p-2 rounded text-xs outline-none border border-slate-800 flex-1">
+            <button onclick="addBetChip()" class="bg-blue-600 text-white px-4 text-xs font-bold rounded">Add Chip</button>
+        </div>
+        <div id="admin-chips-list" class="flex flex-wrap gap-1 text-xs font-mono"></div>
+    </section>
+
+    <section class="bg-slate-950 p-3 rounded-xl border border-white/5 space-y-2">
+        <h2 class="text-xs font-bold text-yellow-400 uppercase tracking-wider">🏦 QR Code & UPI Gateway Modifier</h2>
+        <div class="grid grid-cols-2 gap-2">
+            <input type="text" id="cfg-upi" placeholder="New UPI ID" class="bg-black p-2 rounded text-xs outline-none border border-slate-800">
+            <input type="text" id="cfg-qr" placeholder="QR Code Image Link" class="bg-black p-2 rounded text-xs outline-none border border-slate-800">
+        </div>
+        <button onclick="saveGatewayDetails()" class="w-full py-1.5 bg-emerald-600 text-xs font-bold rounded">SAVE GATEWAY CONFIG</button>
+    </section>
+
+    <section class="bg-slate-950 p-3 rounded-xl border border-white/5 space-y-2">
+        <h2 class="text-xs font-bold text-yellow-400 uppercase tracking-wider">💰 Deposit Plans Manager</h2>
+        <div class="flex gap-2">
+            <input type="number" id="new-plan-amt" placeholder="Amount (e.g. 500)" class="bg-black p-2 rounded text-xs outline-none border border-slate-800 flex-1">
+            <button onclick="addDepositPlan()" class="bg-amber-500 text-black px-4 text-xs font-bold rounded">Add Plan</button>
+        </div>
+        <div id="admin-plans-list" class="flex flex-wrap gap-1 text-xs font-mono"></div>
+    </section>
+
+    <section class="bg-slate-950 p-3 rounded-xl border border-white/5 space-y-2">
+        <h2 class="text-xs font-bold text-yellow-400 uppercase tracking-wider">📨 All User Deposit & Withdrawal Requests</h2>
+        <div class="max-h-40 overflow-y-auto space-y-1 text-xs" id="requests-container"></div>
+    </section>
+
+    <section class="bg-slate-950 p-3 rounded-xl border border-white/5 space-y-2">
+        <h2 class="text-xs font-bold text-yellow-400 uppercase tracking-wider">👥 All Registered Login Users Detail</h2>
+        <div class="max-h-40 overflow-y-auto border border-slate-800 rounded-lg">
+            <table class="w-full text-left text-xs font-mono">
+                <thead class="bg-slate-900 text-slate-400 text-[11px]">
+                    <tr><th class="p-2">Phone</th><th class="p-2">Deposit</th><th class="p-2">Winning</th><th class="p-2">Action</th></tr>
+                </thead>
+                <tbody id="user-table-body" class="divide-y divide-slate-800"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <script>
+        if(!localStorage.getItem('sys_master_pin')) {
+            localStorage.setItem('sys_master_pin', '258090');
+        }
+        if(!localStorage.getItem('cfg_profit_mode')) localStorage.setItem('cfg_profit_mode', 'false');
+
+        function verifyAdminGatePin() {
+            let input = document.getElementById('admin-pin-input').value.trim();
+            if(input === localStorage.getItem('sys_master_pin')) {
+                document.getElementById('admin-lock-screen').remove();
+                initializeAppDashboard();
+            } else { 
+                alert("Incorrect Admin Master PIN!"); 
+            }
+        }
+
+        function updateSystemMasterPin() {
+            let newPin = document.getElementById('cfg-new-pin').value.trim();
+            if(!newPin || newPin.length < 4) return alert("Please enter at least a 4-6 digit PIN!");
+            localStorage.setItem('sys_master_pin', newPin);
+            document.getElementById('cfg-new-pin').value = '';
+            alert("Master PIN Updated Successfully!");
+        }
+
+        function initializeAppDashboard() {
+            renderRequestsList();
+            renderUsersTable();
+            renderAdminPlans();
+            renderAdminChips();
+            
+            setInterval(() => {
+                monitorLiveBets();
+                syncPhaseStatusText();
+            }, 500);
+
+            let pm = localStorage.getItem('cfg_profit_mode') === 'true';
+            let btn = document.getElementById('btn-profit-toggle');
+            btn.innerText = pm ? "ON (Auto Cut Side)" : "OFF (Low Profit)";
+            btn.className = pm ? "px-3 py-1 text-xs font-bold rounded bg-emerald-600 text-white" : "px-3 py-1 text-xs font-bold rounded bg-red-600 text-white";
+        }
+
+        function syncPhaseStatusText() {
+            let phase = localStorage.getItem('admin_current_phase') || 'betting';
+            let el = document.getElementById('admin-live-phase-status');
+            if(!el) return;
+            if(phase === 'drawing') {
+                el.innerText = "SHOWING RESULT (5 SEC)";
+                el.className = "text-yellow-400 font-bold uppercase animate-pulse";
+            } else {
+                el.innerText = "BETTING ROUND ACTIVE";
+                el.className = "text-emerald-400 font-bold uppercase";
+            }
+        }
+
+        function monitorLiveBets() {
+            let container = document.getElementById('live-bets-monitor');
+            let data = JSON.parse(localStorage.getItem('sys_live_bets')) || {};
+            if(Object.keys(data).length === 0) {
+                container.innerHTML = `<p class="text-slate-500 text-center text-[11px]">No active user bets in this round</p>`;
+                return;
+            }
+            container.innerHTML = '';
+            for(let user in data) {
+                container.innerHTML += `<div class="bg-black/30 p-1 rounded border border-slate-800 flex justify-between">
+                    <span class="text-yellow-400">User: ${user}</span>
+                    <span>🐉 D: ₹${data[user].dragon || 0} | 🤝 Tie: ₹${data[user].tie || 0} | 🐅 T: ₹${data[user].tiger || 0}</span>
+                </div>`;
+            }
+        }
+
+        function setNextOutcome(zone) {
+            localStorage.setItem('admin_forced_controller_outcome', zone);
+            alert("Outcome Forced to: " + zone.toUpperCase());
+        }
+
+        // बाकी एडमिन लॉजिक फंक्शन्स पूर्ववत सिंक रहेंगे...
+        function toggleProfitMode() {
+            let pm = localStorage.getItem('cfg_profit_mode') === 'true';
+            localStorage.setItem('cfg_profit_mode', !pm);
+            let btn = document.getElementById('btn-profit-toggle');
+            btn.innerText = !pm ? "ON (Auto Cut Side)" : "OFF (Low Profit)";
+            btn.className = !pm ? "px-3 py-1 text-xs font-bold rounded bg-emerald-600 text-white" : "px-3 py-1 text-xs font-bold rounded bg-red-600 text-white";
+        }
+
+        function renderAdminChips() {
+            let chips = JSON.parse(localStorage.getItem('cfg_game_chips')) || [10, 50, 100, 500, 1000, 5000];
+            let box = document.getElementById('admin-chips-list'); box.innerHTML = '';
+            chips.forEach((c, i) => { box.innerHTML += `<span class="bg-slate-800 px-2.5 py-1 rounded border border-blue-500/30 flex items-center gap-2 text-blue-400 font-bold">🪙 ${c} <button onclick="deleteChip(${i})" class="text-red-500 font-bold text-sm">×</button></span>`; });
+        }
+
+        function addBetChip() {
+            let val = parseInt(document.getElementById('new-chip-val').value);
+            if(!val || val <= 0) return alert("Enter valid chip amount!");
+            let chips = JSON.parse(localStorage.getItem('cfg_game_chips')) || [10, 50, 100, 500, 1000, 5000];
+            if(chips.includes(val)) return alert("Chip already exists!");
+            chips.push(val); chips.sort((a, b) => a - b);
+            localStorage.setItem('cfg_game_chips', JSON.stringify(chips));
+            document.getElementById('new-chip-val').value = ''; renderAdminChips();
+        }
+        function deleteChip(idx) {
+            let chips = JSON.parse(localStorage.getItem('cfg_game_chips')); if(chips.length <= 1) return alert("At least one chip must remain active!");
+            chips.splice(idx, 1); localStorage.setItem('cfg_game_chips', JSON.stringify(chips)); renderAdminChips();
+        }
+        function saveGatewayDetails() {
+            let upi = document.getElementById('cfg-upi').value.trim(); let qr = document.getElementById('cfg-qr').value.trim();
+            if(upi) localStorage.setItem('cfg_gateway_upi', upi); if(qr) localStorage.setItem('cfg_gateway_qr', qr);
+            alert("Gateway Configurations Upgraded!");
+        }
+        function renderAdminPlans() {
+            let plans = JSON.parse(localStorage.getItem('cfg_deposit_plans')) || [200, 500, 1000, 2000, 5000];
+            let box = document.getElementById('admin-plans-list'); box.innerHTML = '';
+            plans.forEach((p, i) => { box.innerHTML += `<span class="bg-slate-800 px-2 py-1 rounded border border-slate-700 flex items-center gap-2">₹${p} <button onclick="deletePlan(${i})" class="text-red-500 font-bold">×</button></span>`; });
+        }
+        function addDepositPlan() {
+            let amt = parseInt(document.getElementById('new-plan-amt').value); if(!amt) return;
+            let plans = JSON.parse(localStorage.getItem('cfg_deposit_plans')) || [200, 500, 1000, 2000, 5000];
+            plans.push(amt); localStorage.setItem('cfg_deposit_plans', JSON.stringify(plans)); renderAdminPlans();
+        }
+        function deletePlan(idx) {
+            let plans = JSON.parse(localStorage.getItem('cfg_deposit_plans')); plans.splice(idx, 1);
+            localStorage.setItem('cfg_deposit_plans', JSON.stringify(plans)); renderAdminPlans();
+        }
+
+        function renderRequestsList() {
+            let reqs = JSON.parse(localStorage.getItem('sys_requests_db')) || [];
+            let container = document.getElementById('requests-container'); container.innerHTML = '';
+            if(reqs.length === 0) { container.innerHTML = `<p class="text-slate-500 text-center">No active slip logs</p>`; return; }
+            
+            reqs.forEach(r => {
+                if(r.status !== 'pending') return;
+                container.innerHTML += `<div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800 flex justify-between items-center">
+                    <div>
+                        <span class="px-1 text-[9px] font-bold rounded ${r.type==='deposit'?'bg-emerald-600':'bg-red-600'} uppercase">${r.type}</span>
+                        <p class="font-bold text-white mt-1">User: ${r.user} | Amount: <span class="text-yellow-400">₹${r.amount}</span></p>
+                        <p class="text-[10px] text-slate-400 font-mono">Info: ${r.info}</p>
+                    </div>
+                    <div class="space-x-1 shrink-0">
+                        <button onclick="processRequest(${r.id}, 'approve')" class="bg-emerald-600 px-2 py-1 font-bold text-[11px] rounded">Approve</button>
+                        <button onclick="processRequest(${r.id}, 'reject')" class="bg-red-600 px-2 py-1 font-bold text-[11px] rounded">Reject</button>
+                    </div>
+                </div>`;
+            });
+        }
+
+        function processRequest(id, action) {
+            let reqs = JSON.parse(localStorage.getItem('sys_requests_db')) || [];
+            let userDb = JSON.parse(localStorage.getItem('game_users_database')) || {};
+            let idx = reqs.findIndex(r => r.id === id); if(idx === -1) return;
+
+            let req = reqs[idx];
+            if(action === 'approve') {
+                if(req.type === 'deposit') { userDb[req.user].wallet = (userDb[req.user].wallet || 0) + req.amount; }
+                req.status = 'approved';
+            } else {
+                if(req.type === 'withdraw') { userDb[req.user].winWallet = (userDb[req.user].winWallet || 0) + req.amount; }
+                req.status = 'rejected';
+            }
+            reqs.splice(idx, 1);
+            localStorage.setItem('sys_requests_db', JSON.stringify(reqs)); localStorage.setItem('game_users_database', JSON.stringify(userDb));
+            renderRequestsList(); renderUsersTable();
+        }
+
+        function renderUsersTable() {
+            let db = JSON.parse(localStorage.getItem('game_users_database')) || {};
+            let tbody = document.getElementById('user-table-body'); tbody.innerHTML = '';
+            for(let phone in db) {
+                let u = db[phone];
+                tbody.innerHTML += `<tr>
+                    <td class="p-2 text-slate-300 font-bold">${phone}</td>
+                    <td class="p-2 text-emerald-400">₹${(u.wallet || 0).toFixed(2)}</td>
+                    <td class="p-2 text-yellow-400">₹${(u.winWallet || 0).toFixed(2)}</td>
+                    <td class="p-2"><button onclick="editUserDirectBal('${phone}')" class="bg-slate-800 px-1.5 py-0.5 rounded border border-slate-700 text-[11px]">Edit</button></td>
+                </tr>`;
+            }
+        }
+
+        function editUserDirectBal(phone) {
+            let db = JSON.parse(localStorage.getItem('game_users_database'));
+            let w = parseFloat(prompt("Enter Main Deposit Balance:", db[phone].wallet || 0));
+            let ww = parseFloat(prompt("Enter Winning Balance:", db[phone].winWallet || 0));
+            if(!isNaN(w)) db[phone].wallet = w; if(!isNaN(ww)) db[phone].winWallet = ww;
+            localStorage.setItem('game_users_database', JSON.stringify(db)); renderUsersTable();
+        }
+    </script>
+</body>
+</html>
